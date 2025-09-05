@@ -62,6 +62,15 @@ const LabelTreeTable = forwardRef<LabelTreeTableRef>((props, ref) => {
       });
       
       setExpandedKeys(prev => [...new Set([...prev, ...keysToExpand])]);
+      
+      // 滚动到目标节点
+      setTimeout(() => {
+        const targetKey = path.join('-');
+        const targetElement = document.querySelector(`[data-row-key="${targetKey}"]`);
+        if (targetElement) {
+          targetElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }, 100);
     },
     highlightNode: (paths: string[][]) => {
       const targetKeys = paths.map(path => path.join('-'));

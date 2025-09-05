@@ -3,14 +3,11 @@ import { useState, useRef } from 'react';
 import LabelTreeTable, { LabelTreeTableRef } from '../components/LabelTreeTable';
 
 const examples = [
-  "I can't find the user manual for my product",
-  "The warranty registration process is too complicated",
-  "Customer service response time is very slow",
-  "Missing installation guide in the package",
-  "Need help with product setup and configuration",
-  "The support website keeps redirecting to shopping page",
-  "Received damaged product, need replacement",
-  "Technical support team was very helpful"
+  "我购买的产品包装盒里缺少安装说明书，而且客服电话一直占线无法接通，网站上的技术支持页面也打不开，这让我无法正常安装和使用产品，希望能尽快提供完整的文档支持。",
+  "保修注册流程过于复杂，需要提交大量照片和文件，而且系统经常出错，多次尝试都失败了。客服回复速度很慢，等了三天才有人联系我，但问题仍然没有解决，感觉很失望。",
+  "产品安装过程中遇到多个问题：螺丝规格不匹配、安装孔位不对齐、配件缺失，按照说明书操作但无法正常组装。联系技术支持后，他们要求我重新拍照所有配件并等待工程师回复，整个安装被迫暂停。",
+  "I received a damaged product with missing components, but the warranty registration website keeps redirecting me to the shopping page instead of support. The customer service response time is extremely slow, and when I finally got through, they asked for excessive documentation that I had already submitted multiple times.",
+  "The technical support team was very helpful in resolving my setup issues, but I noticed that the user manual is incomplete and some installation steps are missing. The product works great now, but the documentation definitely needs improvement for future customers."
 ];
 
 export default function Home() {
@@ -19,11 +16,19 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [showConnection, setShowConnection] = useState(false);
   const treeRef = useRef<LabelTreeTableRef>(null);
+  
+  const handleRowClick = (item: any) => {
+    const path = [item.level1, item.level2, item.level3, item.level4];
+    treeRef.current?.expandToPath(path);
+    setTimeout(() => {
+      treeRef.current?.highlightNode([path]);
+    }, 300);
+  };
 
   const classifyText = async () => {
     setLoading(true);
     setShowConnection(false);
-    const res = await fetch('/api/labels/classify', {
+    const res = await fetch('/api/labels/classify-ai', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ text })
@@ -48,16 +53,34 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
       <div className="container mx-auto px-6 py-8 max-w-7xl">
-        <div className="text-center mb-10">
-          <h1 className="text-4xl font-bold text-gray-800 mb-2">Label Classification System</h1>
-          <p className="text-gray-600">Intelligent text classification with hierarchical labels</p>
+        <div className="text-center mb-12 relative">
+          <div className="absolute inset-0 bg-gradient-to-r from-blue-400/20 via-purple-400/20 to-pink-400/20 blur-3xl -z-10"></div>
+          <div className="inline-flex items-center justify-center mb-4">
+            <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center mr-4 shadow-lg">
+              <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 8h10m0 0V6a2 2 0 00-2-2H9a2 2 0 00-2 2v2m0 0v8a2 2 0 002 2h6a2 2 0 002-2V8M9 12h6" />
+              </svg>
+            </div>
+            <h1 className="text-5xl font-extrabold bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">
+              Voice of Customer Analysis
+            </h1>
+          </div>
+          <p className="text-lg text-gray-600 max-w-2xl mx-auto leading-relaxed">
+            Intelligent customer feedback classification with 
+            <span className="font-semibold text-purple-600"> multi-dimensional insights</span>
+          </p>
+          <div className="flex justify-center mt-6 space-x-2">
+            <div className="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></div>
+            <div className="w-2 h-2 bg-purple-500 rounded-full animate-pulse delay-75"></div>
+            <div className="w-2 h-2 bg-pink-500 rounded-full animate-pulse delay-150"></div>
+          </div>
         </div>
         
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 relative items-start">
           <div className="bg-white rounded-xl shadow-lg p-6 relative">
             <div className="flex items-center mb-4">
               <div className="w-3 h-3 bg-blue-500 rounded-full mr-3"></div>
-              <h2 className="text-xl font-semibold text-gray-800">Label Hierarchy</h2>
+              <h2 className="text-xl font-semibold text-gray-800">Feedback Categories</h2>
             </div>
             <LabelTreeTable ref={treeRef} />
           </div>
@@ -65,12 +88,12 @@ export default function Home() {
           <div className="bg-white rounded-xl shadow-lg p-6 relative">
             <div className="flex items-center mb-6">
               <div className="w-3 h-3 bg-green-500 rounded-full mr-3"></div>
-              <h2 className="text-xl font-semibold text-gray-800">Text Classification</h2>
+              <h2 className="text-xl font-semibold text-gray-800">Feedback Analysis</h2>
             </div>
             
             <div className="mb-6">
               <h3 className="text-sm font-medium text-gray-700 mb-3">Quick Examples:</h3>
-              <div className="grid grid-cols-1 gap-2 max-h-48 overflow-y-auto">
+              <div className="grid grid-cols-1 gap-2 max-h-80 overflow-y-auto">
                 {examples.map((example, index) => (
                   <button
                     key={index}
@@ -145,7 +168,11 @@ export default function Home() {
                           </thead>
                           <tbody>
                             {classification.map((item, index) => (
-                              <tr key={index} className="hover:bg-gray-50">
+                              <tr 
+                                key={index} 
+                                className="hover:bg-blue-50 cursor-pointer transition-colors duration-200"
+                                onClick={() => handleRowClick(item)}
+                              >
                                 <td className="px-3 py-2 border-b text-blue-600 font-medium">{item.level1}</td>
                                 <td className="px-3 py-2 border-b text-green-600">{item.level2}</td>
                                 <td className="px-3 py-2 border-b text-orange-600">{item.level3}</td>
