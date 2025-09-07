@@ -15,6 +15,7 @@ export default function Home() {
   const [classification, setClassification] = useState(null);
   const [loading, setLoading] = useState(false);
   const [showConnection, setShowConnection] = useState(false);
+  const [model, setModel] = useState('deepseek');
   const treeRef = useRef<LabelTreeTableRef>(null);
   
   const handleRowClick = (item: any) => {
@@ -28,7 +29,8 @@ export default function Home() {
   const classifyText = async () => {
     setLoading(true);
     setShowConnection(false);
-    const res = await fetch('/api/labels/classify-ai', {
+    const endpoint = model === 'deepseek' ? '/api/labels/classify-ai-deepseek' : '/api/labels/classify-ai';
+    const res = await fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ text })
@@ -119,6 +121,20 @@ export default function Home() {
                   className="w-full p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none transition-all duration-200"
                   rows={4}
                 />
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Select Model:
+                </label>
+                <select
+                  value={model}
+                  onChange={(e) => setModel(e.target.value)}
+                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                >
+                  <option value="deepseek">DeepSeek</option>
+                  <option value="claude">Bedrock Claude</option>
+                </select>
               </div>
               
               <button
